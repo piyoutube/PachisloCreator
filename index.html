@@ -162,6 +162,7 @@ const add=(f,o,mu)=>{if(un(o))U.push(f);else if(o>0)L.push([f,mu/o])};
 if(!G.bn){for(let k=0;k<nb();k++)add({t:'big',k,v:bVar(S.bigs[k])},S.bigs[k].odds,SWL);add({t:'reg',v:bVar(S.reg)},S.reg.odds,SWL)}
 const cd=S.syms.filter(s=>un(s.odds)?(s.pay>0||s.payB>0||s.rp||s.rcp):s.odds>0).length+1,bg=!!G.bn;
 S.syms.forEach((s,i)=>{if(!s.ch&&S.syms.findIndex(q=>!q.ch&&q.n==s.n)!==i)return;if(un(s.odds)&&!(s.pay>0||s.payB>0||s.rp||s.rcp))return;const u=bg&&s.bigUp;add({t:'sym',i,v:symV(i)},u&&un(s.odds)?cd:s.odds,m*(u?S.bigMul:1))});
+if(G.bn){if(Math.random()<1/64)return null;const tot=L.reduce((a,x)=>a+x[1],0);if(!(tot>0))return null;let r2=Math.random()*tot;for(const[f,q]of L){r2-=q;if(r2<0)return f}return L[L.length-1][0]}
 const sum=L.reduce((a,x)=>a+x[1],0),sc=sum>1?1/sum:1,e=Math.max(0,1-sum)/U.length;let r=Math.random();
 for(const[f,q]of L){r-=q*sc;if(r<0)return f}
 for(const f of U){r-=e;if(r<0)return f}return null}
@@ -185,21 +186,22 @@ const symPk=i=>{const q=S.syms[i];if(!q||q.ch)return bpk(q);return S.syms.flatMa
 const bPick=f=>{if(f.t=='sym'){const L=symPk(f.i);return L[f.v]||L[0]}const L=bpk(f.t=='reg'?S.reg:(S.bigs[f.k]||S.bigs[0]));return L[f.v]||L[0]};
 function pkAll(l,b,p){let h=`<div class="row" style="grid-template-columns:1fr;margin-top:8px"><b>${l}</b>`;bpk(b).forEach((a,j)=>{const pp=j==0?`${p}.pick`:`${p}.extra.${j-1}`;h+=`<div class="g"><span class="sm">出目${j+1}</span>${S.strips.map((_,r)=>Se('リール'+(r+1),`${pp}.${r}`,symOpts())).join('')}${j>0?`<button data-a="bpd:${p}|${j-1}">削除</button>`:''}</div>`});h+=`<div class="ctl"><button data-a="bpa:${p}" ${bpk(b).length>=10?'disabled':''}>出目を追加</button></div></div>`;return h}
 function bobj(p){if(p.startsWith('syms.'))return S.syms[+p.split('.')[1]];return p=='reg'?S.reg:S.bigs[+p.split('.')[1]]}
+function wantSet(f,r){if(!f)return null;if(f.t=='sym'){const q=S.syms[f.i];if(q&&q.ch){const w=want(f,r);return w==null?null:[w]}const set=[...new Set(symPk(f.i).map(pk=>pk[r]).filter(x=>x!=null))];return set.length?set:null}const L=bpk(f.t=='reg'?S.reg:(S.bigs[f.k]||S.bigs[0]));const set=[...new Set(L.map(pk=>pk[r]).filter(x=>x!=null))];return set.length?set:null}
 function want(f,r){if(!f)return null;if(f.t=='sym'){const s=S.syms[f.i];if(s.ch)return r>0?null:f.i;return bPick(f)[r]}return bPick(f)[r]}
 function win(cs,L){if(G.bn&&S.noBonusB!==0){const hit=bpk(S.reg).some(pk=>pk.every((v,r)=>v==cs[r]))||S.bigs.slice(0,nb()).some(b=>bpk(b).some(pk=>pk.every((v,r)=>v==cs[r])));if(hit)return null}let p=0,bo=null,rp=0,ws=[];const pp=s=>G.bn?s.payB:s.pay;
 S.syms.forEach((s,i)=>{if(s.ch){if(cs[0]==i){p=Math.max(p,pp(s));if(pp(s)>0&&!ws.length)ws=[0]}}else if(symPk(i).some(pk=>pk.every((v,r)=>v==cs[r]))&&((k_=>!k_||lineOK(L,k_))(s.rcp||(s.rp&&skip1()?'mid':'')))){p=Math.max(p,pp(s));if(s.rp||s.rcp)rp=1;if(pp(s)>0||s.rp||s.rcp)ws=cs.map((_,r)=>r)}});
-if(!G.bn){const fl=G.flag;let bigM=null,regM=null;S.bigs.slice(0,nb()).forEach((b,k)=>{if(bpk(b).some(pk=>pk.every((v,r)=>v==cs[r])))bigM=bigM||{t:'big',k}});if(bpk(S.reg).some(pk=>pk.every((v,r)=>v==cs[r])))regM={t:'reg'};const fb=fl&&fl.t;if(fb=='big'&&bigM&&bigM.k==fl.k)bo=bigM;else if(fb=='reg'&&regM)bo=regM;else bo=bigM||regM||bo}if(bo)ws=cs.map((_,r)=>r);
+if(!G.bn){const fl=G.flag;let bigM=null,regM=null;const bigU=S.bigs.slice(0,nb()).flatMap(b=>bpk(b));if(bigU.some(pk=>pk.every((v,r)=>v==cs[r])))bigM={t:'big',k:(fl&&fl.t=='big'&&fl.k<nb())?fl.k:0};if(bpk(S.reg).some(pk=>pk.every((v,r)=>v==cs[r])))regM={t:'reg'};const fb=fl&&fl.t;if(fb=='big'&&bigM&&bigM.k==fl.k)bo=bigM;else if(fb=='reg'&&regM)bo=regM;else bo=bigM||regM||bo}if(bo)ws=cs.map((_,r)=>r);
 return p||bo||rp?{p,bo,rp,ws}:null}
 const vw=(r,c)=>{const st=S.strips[r].slice().reverse(),K=S.koma;return Array.from({length:RW()},(_,w)=>st[(((c+CR()-w)%K)+K)%K])};
 const act=()=>S.lineMode=='all'?S.lines:S.lines.slice(0,Math.max(1,G.bet)),capB=()=>S.lineMode=='all'?S.maxBet:Math.min(S.maxBet,S.lines.length);
 function ev(V){let p=0,bo=null,rp=0,cl=[];for(const L of act()){const w=win(V.map((v,r)=>v[L.rows[r]]),L);if(w){p+=w.p;if(w.bo)bo=w.bo;if(w.rp)rp=1;(w.ws||[]).forEach(r=>cl.push({r,w:L.rows[r]}))}}return p||bo||rp?{p,bo,rp,cl}:null}
 function bad(c,r){const V=G.R.map((R,i)=>i==r?vw(i,c):R.st=='spin'||R.st=='idle'?null:vw(i,R.tg));if(V[0]&&act().some(L=>S.syms[V[0][L.rows[0]]].ch))return true;return V.every(v=>v)&&(!!ev(V)||act().some(L=>{const cs=V.map((v,r)=>v[L.rows[r]]),k=S.syms[cs[0]].rcp||(S.syms[cs[0]].rp&&skip1()?'mid':'');return k&&cs.every(x=>x==cs[0])&&!lineOK(L,k)}))}
 function pr(k,i){if(T3&&T3.pr)T3.pr[k+(i==null?'':i)]=performance.now()}
-function stop(r){pr('s',r);if(G.ph!='spin'||G.R[r].st!='spin')return;ooPress(r);const R=G.R[r],K=S.koma,st=S.strips[r].slice().reverse(),b=Math.ceil(R.p),w=want(G.flag,r),s1=r==0&&skip1();let k=-1;
-if(w!=null){const V0=(G.vl||act()).filter(okL),pk=(G.flag&&!(G.flag.t=='sym'&&S.syms[G.flag.i].ch))?bPick(G.flag):null;
-const look=L=>{if(!pk)return true;for(let q=0;q<S.reels;q++){if(q==r||G.R[q].st!='spin')continue;const stq=S.strips[q].slice().reverse(),bq=Math.ceil(G.R[q].p),ofq=CR()-L.rows[q];let ok=false;for(let j=0;j<=SL();j++)if(stq[(bq+j+ofq+K*2)%K]==pk[q]){ok=true;break}if(!ok)return false}return true};
-const V=V0.filter(look).length?V0.filter(look):V0;let best=null;for(const L of V){const of=CR()-L.rows[r];for(let j=0;j<=SL();j++)if(st[(b+j+of+K*2)%K]==w&&!(s1&&rcpOff(st,b+j))){if(!best||j<best.j)best={j,L};break}}
-if(best){k=best.j;G.vl=V.filter(L=>st[(b+k+CR()-L.rows[r]+K*2)%K]==w)}else G.vl=[]}
+function stop(r){pr('s',r);if(G.ph!='spin'||G.R[r].st!='spin')return;ooPress(r);const R=G.R[r],K=S.koma,st=S.strips[r].slice().reverse(),b=Math.ceil(R.p),w=wantSet(G.flag,r),s1=r==0&&skip1();let k=-1;
+if(w!=null){const V0=(G.vl||act()).filter(okL);
+const look=L=>{for(let q=0;q<S.reels;q++){if(q==r||G.R[q].st!='spin')continue;const sq=wantSet(G.flag,q);if(!sq)continue;const stq=S.strips[q].slice().reverse(),bq=Math.ceil(G.R[q].p),ofq=CR()-L.rows[q];let ok=false;for(let j=0;j<=SL();j++)if(sq.includes(stq[(bq+j+ofq+K*2)%K])){ok=true;break}if(!ok)return false}return true};
+const V=V0.filter(look).length?V0.filter(look):V0;let best=null;for(const L of V){const of=CR()-L.rows[r];for(let j=0;j<=SL();j++)if(w.includes(st[(b+j+of+K*2)%K])&&!(s1&&rcpOff(st,b+j))){if(!best||j<best.j)best={j,L};break}}
+if(best){k=best.j;G.vl=V.filter(L=>w.includes(st[(b+k+CR()-L.rows[r]+K*2)%K]))}else G.vl=[]}
 if(k<0)for(let j=0;j<=SL();j++)if(!bad(b+j,r)&&!(s1&&rcpOff(st,b+j))){k=j;break}
 if(k<0){k=0;if(s1)for(let j=0;j<=SL();j++)if(!rcpOff(st,b+j)){k=j;break}}R.tg=b+k;R.s=st[R.tg%K];R.st='stop';play(4)}
 function resolve(){const w=ev(G.R.map((R,r)=>vw(r,R.tg)))||{p:0},K=S.koma;let p=Math.min(15,w.p),end=0,bp=0;const b=G.bn;
@@ -243,7 +245,7 @@ const skip1=()=>{const st=S.strips[0].slice().reverse(),K=st.length;return K>2&&
 const rcpOff=(st,c)=>{const K=st.length;for(let w=0;w<RW();w++){if(w==CR())continue;const q=S.syms[st[(((c+CR()-w)%K)+K)%K]];if(q.rcp||q.rp)return true}return false};
 const lineOK=(L,k)=>{if(!L)return true;if(skip1())return L.rows[0]==CR();const rw=L.rows.slice(0,S.reels),t=(RW()-3)/2,b=t+2;return k=='top'?rw[0]==t&&rw.every((x,i)=>!i||x>=rw[i-1]):rw[0]==b&&rw.every((x,i)=>!i||x<=rw[i-1])};
 const okL=L=>{const f=G.flag;if(!f||f.t!='sym')return true;const y=S.syms[f.i],k=y.rcp||(y.rp&&skip1()?'mid':'');return !k||lineOK(L,k)};
-const SL=()=>Math.min(S.slip,Math.max(0,Math.floor(.19*V-1)));
+const SL=()=>G.bn?4:Math.min(S.slip,Math.max(0,Math.floor(.19*V-1)));
 const sbc=i=>G.ph=='spin'&&!S.auto&&G.R[i]&&G.R[i].st=='spin'?S.cab.sbOn:S.cab.sbOff;
 function drawDim(q){}
 function drawLines(q){if(!S.showLines)return;const al=G.bet?act():[];S.lines.forEach(L=>{const on=al.includes(L);if(!on&&G.bet)return;q.strokeStyle=on?'#ff2a1a':'rgba(224,38,26,.3)';q.lineWidth=on?3:1.5;q.beginPath();L.rows.slice(0,S.reels).forEach((row,r)=>{const X=r*XS()+CW/2,Y=(row+.5+OF())*CH;r?q.lineTo(X,Y):q.moveTo(X,Y)});q.stroke()});q.lineWidth=1}
