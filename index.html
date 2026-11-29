@@ -52,10 +52,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .isl{margin:14px 0;padding:10px;border-radius:12px;background:linear-gradient(#2a211a,#1b1511);text-align:left}.il{font-weight:700;color:#ffd27a;margin-bottom:6px}
 .ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.bdg{font-size:11px;background:var(--ac);color:#fff;border-radius:10px;padding:1px 8px;display:inline-block;margin-top:4px}
 body:not(.pm) .pmo{display:none}.pm #pb,.pm nav,.pm #cabset,.pm .ed,.pm #t5>p.sm{display:none}
+#mch{display:none;position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;width:min(300px,92vw);background:#120605;color:#eee;border:1px solid #5a3a34;border-radius:10px;padding:8px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#mchL{max-height:30vh;overflow:auto;background:#0b0404;border-radius:6px;padding:6px;margin-bottom:6px}
+#mch .mi{display:flex;gap:6px}#mch input{flex:1;background:#1b0f0c;color:#eee;border:1px solid #5a3a34;border-radius:6px;padding:4px 6px}
 </style></head><body>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js"></script>
-<div id="ttl"></div><div id="ckp" style="display:none;position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:50;background:#120605;color:#ffd27a;border:1px solid #5a3a34;border-radius:8px;padding:8px 10px;font-size:12px;max-width:60vw"></div>
+<div id="ttl"></div><div id="mch"><div style="font-weight:700;margin-bottom:4px">💬 マルチプレイチャット <span class="sm">(精算で履歴は消えます)</span></div><div id="mchL"></div><div class="mi"><input id="mchI" type="text" maxlength="200" placeholder="メッセージ"><button data-a="msend">送信</button></div></div><div id="ckp" style="display:none;position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:50;background:#120605;color:#ffd27a;border:1px solid #5a3a34;border-radius:8px;padding:8px 10px;font-size:12px;max-width:60vw"></div>
 <header><h1>パチスロクリエイター</h1><div style="display:flex;gap:8px;margin-bottom:8px"><button data-a="ttlb">タイトルへ</button><button data-a="mpm" id="bpm">遊技に戻る</button><button data-a="sett" id="bst" class="pmo">清算</button><button data-a="post" id="pb" disabled>投稿</button><span id="sts" class="sm" style="align-self:center"></span></div><nav id="nav"></nav></header>
 <main>
 <section id="t0"></section><section id="t1" hidden></section><section id="t2" hidden></section><section id="t3" hidden></section><section id="t9" hidden></section><section id="t10" hidden></section><section id="t11" hidden></section><section id="t8" hidden></section><section id="t7" hidden></section><section id="t6" hidden></section><section id="t5" hidden><div id="c3"></div><div class="ctl" id="c3b"></div><div class="ctl" id="c3e"></div><div id="cabset"></div><p class="sm">ドラッグで回転、ホイールで拡大、ボタン/レバーはクリックで操作。キー: ↑/Space=BET・レバー、リール3本=←↓→、2本=←→、4本以上=1〜0。リール画面は遊技とリアルタイムで連動し、レバー・停止もここから操作できます。デザインはSlot_Data.txtにも保存されます。</p></section>
@@ -123,7 +126,7 @@ $('#sb').style.gridTemplateColumns=`repeat(${S.reels},1fr)`;$('#sb').innerHTML=S
 function rd(f,cb,txt){const R=new FileReader();R.onload=()=>cb(R.result);txt?R.readAsText(f):R.readAsDataURL(f)}
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;
 if(p){let v=t.type=='checkbox'?+t.checked:t.value;if(t.type=='number')v=(v===''&&/odds$/.test(p))?null:Math.min(+t.max,Math.max(+t.min,(t.step?Math.round((+v||0)*100)/100:Math.round(+v||0))));else if(/^-?\d+$/.test(v))v=+v;sp(S,p,v);if(p=='ex')S.lines.forEach(L=>L.rows=L.rows.map(x=>Math.max(0,Math.min(v=='full'?4:2,x+(v=='full'?1:-1)))));fix();render()}
-const f=t.dataset.f;if(f&&t.files[0]){if(f.startsWith('fs:')){const k='fz'+f.slice(3);rd(t.files[0],async u=>{if(/^data:audio\/(x-wav|wav|wave|vnd\.wave)/.test(u))u=await toMp3(u);S.snd[k]=u;render();st('フリーズの音を登録しました')});}else if(f=='ico'||f=='ico2')icoFile(t.files[0],u=>setIcon(f,u));else if(f=='imp')rd(t.files[0],x=>load(x),1);else{const[k,i]=f.split(':');rd(t.files[0],async u=>{if(k=='s')u=await toMp3(u);if(k=='i')S.syms[i].img=u;else if(k=='c')S.cab[i]=u;else S.snd[i]=u;render()})}}});
+const f=t.dataset.f;if(f&&t.files[0]){if(t.files[0].size>40*1024*1024){st('40MBまでのファイルをアップロードできます');t.value='';return}if(f.startsWith('fs:')){const k='fz'+f.slice(3);rd(t.files[0],async u=>{if(/^data:audio\/(x-wav|wav|wave|vnd\.wave)/.test(u))u=await toMp3(u);S.snd[k]=u;render();st('フリーズの音を登録しました')});}else if(f=='ico'||f=='ico2')icoFile(t.files[0],u=>setIcon(f,u));else if(f=='imp')rd(t.files[0],x=>load(x),1);else{const[k,i]=f.split(':');rd(t.files[0],async u=>{if(k=='s')u=await toMp3(u);if(k=='i')S.syms[i].img=u;else if(k=='c')S.cab[i]=u;else S.snd[i]=u;render()})}}});
 function load(x){try{const d=JSON.parse(x);S=d;fix();render();msg('読み込み完了');convSnd()}catch(e){msg('読み込めません: 形式を確認してください')}}
 const cache=(o)=>JSON.stringify(S,(k,v)=>k[0]=='_'?undefined:v);
 const TN=[[[1200,.05]],[[200,.1]],[[300,.08],[400,.08]],[[900,.1],[1100,.1],[900,.1]],[[500,.05]],[[700,.07],[800,.07]],[[900,.08],[1100,.08],[1300,.12]],[[523,.12],[659,.12],[784,.12],[1047,.3]],[[659,.12],[784,.12],[988,.25]],[[800,.05],[900,.05]],[[750,.05],[850,.05]],[[1047,.15],[784,.15],[659,.15],[523,.4]],[[880,.08],[1100,.08],[1320,.08],[1760,.15]],[[1800,.02],[2400,.04]],[[200,.05]]];
@@ -421,6 +424,7 @@ else if(a=='ooe'){const rule=S.oo[v],j=S.fp.findIndex(q=>q.id==rule.p);if(j>=0){
 else if(a=='bpa'){const o=bobj(v);if(o&&bpk(o).length<10){o.extra=o.extra||[];o.extra.push(Array(S.reels).fill(p0(v)));render()}}
 else if(a=='bpd'){const[pth,j]=v.split('|');const o=bobj(pth);if(o&&o.extra){o.extra.splice(+j,1);render()}}
 else if(a=='endfe'){const j=S.fp.findIndex(q=>q.id==S.endFp);if(j>=0){ED=j;tab(6);render()}else st('先に「エンディング時のフラッシュ」でパターンを選んでください')}
+else if(a=='msend'){mchSend()}
 else if(a=='dhp'){DHP=!DHP;render()}else if(a=='al'){S.lines.push({rows:Array(S.reels).fill(CR())});render()}else if(a=='dl'){if(S.lines.length>1)S.lines.splice(+v,1);render()}else if(a=='cc'){S.cab[v]='';render()}else if(a=='sp'){ED=+v;render()}else if(a=='np'){S.fp.push({id:Math.max(0,...S.fp.map(p=>p.id))+1,n:'パターン'+(S.fp.length+1),f:[nfr()]});ED=S.fp.length-1;render()}else if(a=='dp'){const q=S.fp[ED];if(q){Object.values(S.fl).forEach(f=>{if(f.p==q.id)f.p=''});S.fp.splice(ED,1);ED=0}render()}
 else if(a=='af'){S.fp[ED].f.push(nfr());render()}else if(a=='fx'){const L=S.fp[ED].f;if(L.length>1)L.splice(+v,1);render()}else if(a=='fc'){const L=S.fp[ED].f;L.splice(+v+1,0,JSON.parse(JSON.stringify(L[+v])));render()}
 else if(a=='fu'||a=='fd'){const L=S.fp[ED].f,j=+v,k=a=='fu'?j-1:j+1;if(k>=0&&k<L.length)[L[j],L[k]]=[L[k],L[j]];render()}
@@ -499,7 +503,7 @@ const up=o=>{if(typeof o=='string'){const m=/^@@B(\d+)@(.*)$/.exec(o);return m?'
 return JSON.stringify(up(JSON.parse(js)))}
 async function ungz(t){if(typeof t!='string')return t;if(/^Z2:/.test(t))return unpack(t);if(!/^GZ:/.test(t))return t;return new TextDecoder().decode(await strm(DecompressionStream,b2u(t.slice(3)),'gzip'))}
 async function doPost(){const n=(($('#sn')||{}).value||'').trim(),dd=(($('#sd')||{}).value||'').trim().slice(0,300);if(!n){TM='台の名前を入力してください';return ttl()}
-TM='圧縮中…';ttl();const o2=JSON.parse(cache());o2.cab=Object.assign({},o2.cab,{lp:1});const raw=JSON.stringify(o2);let body=raw;try{if(typeof CompressionStream!='undefined')body=await pack(raw)}catch(e){try{body=await gz(raw)}catch(e2){}}if(body.length>9500000){TM='台のデータが圧縮後も大きすぎます(約'+Math.round(body.length/1e6)+'MB)。画像や音を減らしてください';return ttl()}
+TM='圧縮中…';ttl();const o2=JSON.parse(cache());o2.cab=Object.assign({},o2.cab,{lp:1});const raw=JSON.stringify(o2);let body=raw;try{if(typeof CompressionStream!='undefined')body=await pack(raw)}catch(e){try{body=await gz(raw)}catch(e2){}}if(body.length>40*1024*1024*1.4){TM='台のデータが圧縮後も大きすぎます(約'+Math.round(body.length/1e6)+'MB)。画像や音を減らしてください';return ttl()}
 TM='投稿中…';ttl();const olp=S.cab.lp;S.cab.lp=1;const pc=snap();S.cab.lp=olp;try{build3()}catch(e){}let st='台の情報',rid='';
 try{const r=await fj('slots.json',{method:'POST',body:JSON.stringify({n,d:dd,p:pc,u:US,t:Date.now()})});rid=r.name;st='台のデータ';await fj('data/'+rid+'.json?print=silent',{method:'PUT',body:JSON.stringify(body)});TV='main';TM='投稿しました(データ '+Math.round(raw.length/1024)+'KB → '+Math.round(body.length/1024)+'KB)'}
 catch(e){TM='投稿に失敗しました('+st+'の送信): '+fe(e);if(rid&&st=='台のデータ')try{await fj('slots/'+rid+'.json',{method:'DELETE'})}catch(_){}}ttl()}
@@ -515,9 +519,9 @@ function saveEco(){try{localStorage.setItem('pc_pt',PT);localStorage.setItem('pc
 async function loadEco(){if(!US)return;try{const u=await fj('users/'+encodeURIComponent(US)+'.json');if(u){if(typeof u.pt=='number')PT=u.pt;if(u.inv)INV=Object.assign({candy:0,snack:0,click:0},JSON.parse(u.inv))}}catch(e){}c3bUpd()}
 function c3bUpd(){const e=$('#c3e');if(e)e.innerHTML=`<button class="pmo" data-a="candy" ${INV.candy?'':'disabled'}>🍬 飴を使う(${INV.candy})</button><button class="pmo" data-a="snack" ${INV.snack?'':'disabled'}>🍪 お菓子(${INV.snack})</button>${INV.click?`<button class="pmo" data-a="ckt">🧮 カチカチ君 ${CKO?'ON':'OFF'}</button>`:''}`}
 function ckUpd(){const e=$('#ckp');if(!e)return;if(!(PM&&INV.click&&CKO)){e.style.display='none';return}e.style.display='block';e.innerHTML='<b>🧮 カチカチ君</b><br>総G '+CK.g+' / BONUS '+CK.bo+'<br>'+(Object.entries(CK).filter(([k])=>k!='g'&&k!='bo').map(([k,v])=>esc(k)+' '+v).join(' / ')||'(まだ成立なし)')}
-function settle(auto){const n=Math.max(0,G.cr+G.tray);PT+=n;G.cr=0;G.tray=0;G.bet=0;saveEco();hud();if(!auto){TV='shop';ttl()}}
+function settle(auto){if(PM)mchClear();const n=Math.max(0,G.cr+G.tray);PT+=n;G.cr=0;G.tray=0;G.bet=0;saveEco();hud();if(!auto){TV='shop';ttl()}}
 function shop(){return `<h2>🏪 景品交換所(架空ホール)</h2><p>所持ポイント <b>${PT}</b> pt <span class="sm">(メダル1枚=1pt)</span></p><div class="tm">`+[['candy','🍬 飴','使うと200G、ボーナス確率が少し甘くなる'],['snack','🍪 お菓子','食べると気分アップ(演出のみ)'],['click','🧮 カチカチ君','小役などをカウントしてくれる(一度交換すれば使い放題)']].map(([k,n,ds])=>`<div class="row" style="grid-template-columns:1fr auto;text-align:left;align-items:center"><span><b>${n}</b> ${SHOP[k]}pt<br><span class="sm">${ds}</span><br><span class="sm">所持: ${k=='click'?(INV.click?'あり':'なし'):INV[k]}</span></span><button class="p" data-a="buy:${k}" ${PT<SHOP[k]||(k=='click'&&INV.click)?'disabled':''}>交換</button></div>`).join('')+'<button data-a="shopb">遊技に戻る</button></div>'}
-function setPM(v){PM=v;SEL={k:null,i:-1};if(T3&&T3.g)gzRefresh();document.body.classList.toggle('pm',v);const b=$('#bpm');if(b)b.textContent=v?'編集する':'遊技に戻る';if(v)tab(5);else tab(0);ckUpd();c3bUpd();if(v)mpStart();else mpStop()}
+function setPM(v){PM=v;if(v)mchStart();else mchStop();SEL={k:null,i:-1};if(T3&&T3.g)gzRefresh();document.body.classList.toggle('pm',v);const b=$('#bpm');if(b)b.textContent=v?'編集する':'遊技に戻る';if(v)tab(5);else tab(0);ckUpd();c3bUpd();if(v)mpStart();else mpStop()}
 function tapCab(){const nw=performance.now();if(G.err&&nw<G.err)return;G.hits=(G.hits||[]).filter(t=>nw-t<8000);G.hits.push(nw);T3.shake=nw;if(G.hits.length>=8)return errCab();G.lk={m:Math.random()<.5?1.5:.6,n:4};msg('台が揺れた…')}
 function errCab(){G.err=performance.now()+6000;G.cr=0;G.tray=0;G.bet=0;G.hold=null;G.bn=null;G.ph='bet';G.frz=null;G.R.forEach(R=>{R.st='idle';R.bl=false;R.pb=null});bgmStop();G.hits=[];msg('⚠エラー! 台を叩きすぎ → 自動清算・全没収');hud();setTimeout(()=>{G.err=0;hud()},6000)}
 /* --- マルチプレイ --- */
@@ -649,5 +653,16 @@ return h}
 /* ===== 連チャンBGM(段階) ===== */
 function chainKeys(){const a=[],n0=nb();for(let k=0;k<n0;k++)for(let n=2;n<=(S.chainMax||3);n++)a.push(['bgmC'+k+'_'+n,'BIG'+(n0>1?k+1:'')+' '+n+'連目 BGM']);return a}
 function bgmKeyFor(bn,bo){if(bo.t!='big')return 'bgmR';const base='bgmB'+(bo.k||0);const st=Math.min(bn.streak||1,S.chainMax||3);if(!bn.chain||st<=1)return base;const key='bgmC'+(bo.k||0)+'_'+st;return S.snd[key]?key:base}
-fix();render();tab(0);requestAnimationFrame(loop);loadEco();ckUpd();ttl();upd();if(US)loadIcons([US]);setInterval(()=>{if(TV=='chat')chatLoad()},5000);
+
+/* ===== マルチプレイチャット(精算で履歴ごと削除) ===== */
+let MCH=[],MCHI=null;
+function mchShow(){const e=$('#mch');if(e)e.style.display=PM?'block':'none'}
+async function mchSend(){const i=$('#mchI');const x=((i&&i.value)||'').trim().slice(0,200);if(!x)return;i.value='';try{await fj('roomchat/'+encodeURIComponent(RMK)+'.json',{method:'POST',body:JSON.stringify({u:uid(),t:Date.now(),x})})}catch(e){st('チャットを送れませんでした')}mchPoll()}
+async function mchPoll(){if(!PM)return;try{const d=await fj('roomchat/'+encodeURIComponent(RMK)+'.json?orderBy=%22%24key%22&limitToLast=30');MCH=Object.values(d||{}).sort((a,b)=>(a.t||0)-(b.t||0));mchRender()}catch(e){}}
+function mchRender(){const l=$('#mchL');if(!l)return;l.innerHTML=MCH.map(m=>`<div><b>${esc(m.u)}</b>: ${esc(m.x)}</div>`).join('')||'<div class="sm">まだメッセージはありません</div>';l.scrollTop=l.scrollHeight}
+async function mchClear(){MCH=[];mchRender();try{await fj('roomchat/'+encodeURIComponent(RMK)+'.json',{method:'DELETE'})}catch(e){}}
+function mchStart(){mchShow();if(MCHI)clearInterval(MCHI);MCHI=setInterval(mchPoll,1500);mchPoll()}
+function mchStop(){if(MCHI){clearInterval(MCHI);MCHI=null}MCH=[];mchRender();mchShow()}
+function mchInit(){const i=$('#mchI');if(i)i.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();mchSend()}})}
+fix();render();tab(0);requestAnimationFrame(loop);mchInit();loadEco();ckUpd();ttl();upd();if(US)loadIcons([US]);setInterval(()=>{if(TV=='chat')chatLoad()},5000);
 </script></body></html>
