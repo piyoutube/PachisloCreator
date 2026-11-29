@@ -646,7 +646,7 @@ for(const k of Object.keys(nm)){const r=S.oo[k];h+=`<div class="row" style="grid
 return h}
 
 /* ===== 連チャンBGM(段階) ===== */
-function chainKeys(){const a=[];for(let n=2;n<=(S.chainMax||3);n++)a.push([n==2?'bgmChain':'bgmChain'+n,n+'連目 BGM(BIG)']);return a}
-function bgmKeyFor(bn,bo){if(bo.t!='big')return 'bgmR';const base='bgmB'+(bo.k||0);const st=Math.min(bn.streak||1,S.chainMax||3);if(!bn.chain||st<=1)return base;const key=st==2?'bgmChain':'bgmChain'+st;return S.snd[key]?key:base}
+function chainKeys(){const a=[],n0=nb();for(let k=0;k<n0;k++)for(let n=2;n<=(S.chainMax||3);n++)a.push(['bgmC'+k+'_'+n,'BIG'+(n0>1?k+1:'')+' '+n+'連目 BGM']);return a}
+function bgmKeyFor(bn,bo){if(bo.t!='big')return 'bgmR';const base='bgmB'+(bo.k||0);const st=Math.min(bn.streak||1,S.chainMax||3);if(!bn.chain||st<=1)return base;const key='bgmC'+(bo.k||0)+'_'+st;return S.snd[key]?key:base}
 fix();render();tab(0);requestAnimationFrame(loop);loadEco();ckUpd();ttl();upd();if(US)loadIcons([US]);setInterval(()=>{if(TV=='chat')chatLoad()},5000);
 </script></body></html>
