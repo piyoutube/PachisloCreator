@@ -188,7 +188,7 @@ function bobj(p){if(p.startsWith('syms.'))return S.syms[+p.split('.')[1]];return
 function want(f,r){if(!f)return null;if(f.t=='sym'){const s=S.syms[f.i];if(s.ch)return r>0?null:f.i;return bPick(f)[r]}return bPick(f)[r]}
 function win(cs,L){let p=0,bo=null,rp=0,ws=[];const pp=s=>G.bn?s.payB:s.pay;
 S.syms.forEach((s,i)=>{if(s.ch){if(cs[0]==i){p=Math.max(p,pp(s));if(pp(s)>0&&!ws.length)ws=[0]}}else if(symPk(i).some(pk=>pk.every((v,r)=>v==cs[r]))&&((k_=>!k_||lineOK(L,k_))(s.rcp||(s.rp&&skip1()?'mid':'')))){p=Math.max(p,pp(s));if(s.rp||s.rcp)rp=1;if(pp(s)>0||s.rp||s.rcp)ws=cs.map((_,r)=>r)}});
-if(!G.bn){S.bigs.slice(0,nb()).forEach((b,k)=>{if(bpk(b).some(pk=>pk.every((v,r)=>v==cs[r])))bo={t:'big',k}});if(bpk(S.reg).some(pk=>pk.every((v,r)=>v==cs[r])))bo={t:'reg'}}if(bo)ws=cs.map((_,r)=>r);
+if(!G.bn){const fl=G.flag;let bigM=null,regM=null;S.bigs.slice(0,nb()).forEach((b,k)=>{if(bpk(b).some(pk=>pk.every((v,r)=>v==cs[r])))bigM=bigM||{t:'big',k}});if(bpk(S.reg).some(pk=>pk.every((v,r)=>v==cs[r])))regM={t:'reg'};const fb=fl&&fl.t;if(fb=='big'&&bigM&&bigM.k==fl.k)bo=bigM;else if(fb=='reg'&&regM)bo=regM;else bo=bigM||regM||bo}if(bo)ws=cs.map((_,r)=>r);
 return p||bo||rp?{p,bo,rp,ws}:null}
 const vw=(r,c)=>{const st=S.strips[r].slice().reverse(),K=S.koma;return Array.from({length:RW()},(_,w)=>st[(((c+CR()-w)%K)+K)%K])};
 const act=()=>S.lineMode=='all'?S.lines:S.lines.slice(0,Math.max(1,G.bet)),capB=()=>S.lineMode=='all'?S.maxBet:Math.min(S.maxBet,S.lines.length);
@@ -196,7 +196,9 @@ function ev(V){let p=0,bo=null,rp=0,cl=[];for(const L of act()){const w=win(V.ma
 function bad(c,r){const V=G.R.map((R,i)=>i==r?vw(i,c):R.st=='spin'||R.st=='idle'?null:vw(i,R.tg));if(V[0]&&act().some(L=>S.syms[V[0][L.rows[0]]].ch))return true;return V.every(v=>v)&&(!!ev(V)||act().some(L=>{const cs=V.map((v,r)=>v[L.rows[r]]),k=S.syms[cs[0]].rcp||(S.syms[cs[0]].rp&&skip1()?'mid':'');return k&&cs.every(x=>x==cs[0])&&!lineOK(L,k)}))}
 function pr(k,i){if(T3&&T3.pr)T3.pr[k+(i==null?'':i)]=performance.now()}
 function stop(r){pr('s',r);if(G.ph!='spin'||G.R[r].st!='spin')return;ooPress(r);const R=G.R[r],K=S.koma,st=S.strips[r].slice().reverse(),b=Math.ceil(R.p),w=want(G.flag,r),s1=r==0&&skip1();let k=-1;
-if(w!=null){const V=(G.vl||act()).filter(okL);let best=null;for(const L of V){const of=CR()-L.rows[r];for(let j=0;j<=SL();j++)if(st[(b+j+of+K*2)%K]==w&&!(s1&&rcpOff(st,b+j))){if(!best||j<best.j)best={j,L};break}}
+if(w!=null){const V0=(G.vl||act()).filter(okL),pk=(G.flag&&!(G.flag.t=='sym'&&S.syms[G.flag.i].ch))?bPick(G.flag):null;
+const look=L=>{if(!pk)return true;for(let q=0;q<S.reels;q++){if(q==r||G.R[q].st!='spin')continue;const stq=S.strips[q].slice().reverse(),bq=Math.ceil(G.R[q].p),ofq=CR()-L.rows[q];let ok=false;for(let j=0;j<=SL();j++)if(stq[(bq+j+ofq+K*2)%K]==pk[q]){ok=true;break}if(!ok)return false}return true};
+const V=V0.filter(look).length?V0.filter(look):V0;let best=null;for(const L of V){const of=CR()-L.rows[r];for(let j=0;j<=SL();j++)if(st[(b+j+of+K*2)%K]==w&&!(s1&&rcpOff(st,b+j))){if(!best||j<best.j)best={j,L};break}}
 if(best){k=best.j;G.vl=V.filter(L=>st[(b+k+CR()-L.rows[r]+K*2)%K]==w)}else G.vl=[]}
 if(k<0)for(let j=0;j<=SL();j++)if(!bad(b+j,r)&&!(s1&&rcpOff(st,b+j))){k=j;break}
 if(k<0){k=0;if(s1)for(let j=0;j<=SL();j++)if(!rcpOff(st,b+j)){k=j;break}}R.tg=b+k;R.s=st[R.tg%K];R.st='stop';play(4)}
@@ -204,7 +206,7 @@ function resolve(){const w=ev(G.R.map((R,r)=>vw(r,R.tg)))||{p:0},K=S.koma;let p=
 if(b){b.g++;const l=lim();if(S.type<5){if(Math.random()<(b.t=='reg'||S.type==3?.5:.3)){b.jac++;if(S.bpay)bp=S.bpayN}}else if(S.bpay&&b.paid<S.bpayN){bp=Math.min(15,S.bpayN-b.paid);b.paid+=bp}
 b.shown=b.earn;b.earn+=p+bp;end=l?(b.g>=l[0]||b.jac>=l[1]):(b.earn>=(b.t=='big'?S.bigEnd:S.regEnd)||b.g>=150)}
 p+=bp;G.last=0;G.pd=performance.now()+p*100;
-const f=G.flag,ps=b?(b.t=='big'?9:10):(f&&f.t=='sym'&&S.syms[f.i].rare?6:5);const ts=S.tsnd||'sim',nC=Math.min(p,Math.max(0,S.cap-G.cr));const bt=b?b.t:(w.bo?w.bo.t:null),bpOn=!bt||S.bpSnd[bt]!==0;if(p>0&&bpOn&&(ts!='only'||nC>0))payStart(ps);let ovN=0;for(let i=0;i<p;i++)setTimeout(()=>{const t0=G.tray;give(1);G.last++;if(b)b.shown=(b.shown??b.earn)+1;const ov=G.tray>t0;if(ov){ovN++;if(ts=='seq')setTimeout(()=>play(13),p*100+ovN*80);else play(13)}hud()},i*100);if(p>0)setTimeout(payStop,p*100);
+const f=G.flag,ps=b?6:(f&&f.t=='sym'&&S.syms[f.i].rare?6:5);const ts=S.tsnd||'sim',nC=Math.min(p,Math.max(0,S.cap-G.cr));const bt=b?b.t:(w.bo?w.bo.t:null),bpOn=!bt||S.bpSnd[bt]!==0;if(p>0&&bpOn&&(ts!='only'||nC>0))payStart(ps);let ovN=0;for(let i=0;i<p;i++)setTimeout(()=>{const t0=G.tray;give(1);G.last++;if(b)b.shown=(b.shown??b.earn)+1;const ov=G.tray>t0;if(ov){ovN++;if(ts=='seq')setTimeout(()=>play(13),p*100+ovN*80);else play(13)}hud()},i*100);if(p>0)setTimeout(payStop,p*100);
 blinkStart(w);tlWin(w);ooWin(w);if(w.rp){const bc=G.bet;play(12,()=>{if(S.rpBet=='on')for(let i=0;i<bc;i++)setTimeout(()=>play(0),i*100)});msg('リプレイ')}if(G.rt>0)G.rt--;if(G.at>0)G.at--;
 if(w.bo){statB(w.bo.t);CK.bo++;flash('start');G.bn={t:w.bo.t,g:0,jac:0,earn:0,paid:0};G.hold=null;setTimeout(()=>fanPlay(w.bo,()=>{if(G.bn)bgmPlay(w.bo.t=='big'?'bgmB'+(w.bo.k||0):'bgmR')}),S.bpSnd[w.bo.t]!==0&&p>0?p*100+100:300);msg(w.bo.t.toUpperCase()+' BONUS 成立!')}
 if(G.dhit&&!w.bo&&!G.bn){const d=G.dhit;statB(d.t);G.bn={t:d.t,k:d.k||0,g:0,jac:0,earn:0,paid:0};G.hold=null;bgmPlay(d.t=='big'?'bgmB'+(d.k||0):'bgmR')}G.dhit=null;
