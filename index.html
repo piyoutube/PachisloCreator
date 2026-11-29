@@ -161,7 +161,7 @@ function lotF(){const SWL=(G.sweet>0?1.3:1)*(G.lk&&G.lk.n>0?G.lk.m:1),m=G.rt>0?2
 const add=(f,o,mu)=>{if(un(o))U.push(f);else if(o>0)L.push([f,mu/o])};
 if(!G.bn){for(let k=0;k<nb();k++)add({t:'big',k,v:bVar(S.bigs[k])},S.bigs[k].odds,SWL);add({t:'reg',v:bVar(S.reg)},S.reg.odds,SWL)}
 const cd=S.syms.filter(s=>un(s.odds)?(s.pay>0||s.payB>0||s.rp||s.rcp):s.odds>0).length+1,bg=!!G.bn;
-S.syms.forEach((s,i)=>{if(un(s.odds)&&!(s.pay>0||s.payB>0||s.rp||s.rcp))return;const u=bg&&s.bigUp;add({t:'sym',i,v:symV(i)},u&&un(s.odds)?cd:s.odds,m*(u?S.bigMul:1))});
+S.syms.forEach((s,i)=>{if(!s.ch&&S.syms.findIndex(q=>!q.ch&&q.n==s.n)!==i)return;if(un(s.odds)&&!(s.pay>0||s.payB>0||s.rp||s.rcp))return;const u=bg&&s.bigUp;add({t:'sym',i,v:symV(i)},u&&un(s.odds)?cd:s.odds,m*(u?S.bigMul:1))});
 const sum=L.reduce((a,x)=>a+x[1],0),sc=sum>1?1/sum:1,e=Math.max(0,1-sum)/U.length;let r=Math.random();
 for(const[f,q]of L){r-=q*sc;if(r<0)return f}
 for(const f of U){r-=e;if(r<0)return f}return null}
@@ -181,7 +181,7 @@ G.vl=null;G.bk=null;G.fl=act()[Math.random()*act().length|0];{const fz=pickFz(f)
 const bpk=b=>[b.pick,...(b.extra||[])];
 const bVar=b=>Math.random()*bpk(b).length|0;
 function p0(v){return v.startsWith('syms.')?+v.split('.')[1]:0}
-const symPk=i=>bpk(S.syms[i]),symV=i=>Math.random()*symPk(i).length|0;
+const symPk=i=>{const q=S.syms[i];if(!q||q.ch)return bpk(q);return S.syms.flatMap(o=>(!o.ch&&o.n==q.n)?bpk(o):[])},symV=i=>Math.random()*symPk(i).length|0;
 const bPick=f=>{if(f.t=='sym'){const L=symPk(f.i);return L[f.v]||L[0]}const L=bpk(f.t=='reg'?S.reg:(S.bigs[f.k]||S.bigs[0]));return L[f.v]||L[0]};
 function pkAll(l,b,p){let h=`<div class="row" style="grid-template-columns:1fr;margin-top:8px"><b>${l}</b>`;bpk(b).forEach((a,j)=>{const pp=j==0?`${p}.pick`:`${p}.extra.${j-1}`;h+=`<div class="g"><span class="sm">出目${j+1}</span>${S.strips.map((_,r)=>Se('リール'+(r+1),`${pp}.${r}`,symOpts())).join('')}${j>0?`<button data-a="bpd:${p}|${j-1}">削除</button>`:''}</div>`});h+=`<div class="ctl"><button data-a="bpa:${p}" ${bpk(b).length>=10?'disabled':''}>出目を追加</button></div></div>`;return h}
 function bobj(p){if(p.startsWith('syms.'))return S.syms[+p.split('.')[1]];return p=='reg'?S.reg:S.bigs[+p.split('.')[1]]}
