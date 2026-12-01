@@ -241,14 +241,14 @@ function glf0(r){const o={};if(G.fx||G.bk){const K=S.koma,c0=Math.round(G.R[r]?G
 const BL={},BLC={},BULBC='#ffc27a';
 function glf(r){const o=glf0(r);if(G.fx&&G.winCells){const x=cf();if(x&&x.wl){const K=S.koma,c0=Math.round(G.R[r]?G.R[r].p:0);const bo=!!G.bn&&!!x.bwm&&x.bwm!='none';const m=bo?x.bwm:(x.wm||'glow'),col=(bo&&x.bwc)?x.bwc:(x.wc||'#ffffff'),d=((((bo&&x.bwd!=null)?x.bwd:(x.wd==null?100:x.wd))/100)).toFixed(3);
 const hit=new Set();for(const c of G.winCells){if(c.r!=r)continue;hit.add((((c0+CR()-c.w)%K)+K)%K)}
-const blk=isBk(col);if(m=='inv'){for(let w=0;w<RW();w++){const ix=(((c0+CR()-w)%K)+K)%K;if(hit.has(ix)&&!blk)o[ix]=col+'|'+d;else o[ix]='D|0.850'}}
-else for(const ix of hit){if(blk||m=='hide')o[ix]='D|0.850';else if(m=='dim')o[ix]='D|'+d;else o[ix]=col+'|'+d}}}if(S.bkType=='bulb')glfBulb(r,o);return o}
+const blk=isBk(col);if(m=='inv'){for(let w=0;w<RW();w++){const ix=(((c0+CR()-w)%K)+K)%K;if(hit.has(ix)){if(!blk)o[ix]=col+'|'+d}else o[ix]='D|0.500'}}
+else for(const ix of hit){if(blk||m=='hide')o[ix]='D|0.500';else if(m=='dim')o[ix]='D|'+d;else o[ix]=col+'|'+d}}}if(S.bkType=='bulb')glfBulb(r,o);return o}
 function glfBulb(r,o){const K=S.koma,c0=Math.round(G.R[r]?G.R[r].p:0),dt=G.bdt||0;for(let w=0;w<RW();w++){const ix=(((c0+CR()-w)%K)+K)%K,key=r+'_'+ix,cur=o[ix],lit=cur!=null&&cur!=='H'&&!/^D/.test(cur);
 let v=BL[key]||0;const tg=lit?1:0,tau=Math.max(.001,(tg>v?(S.bulbOn??120):(S.bulbOff??350)))/1000;v+=(tg-v)*(1-Math.exp(-dt/tau));
 if(lit){const parts=cur.split('|');BLC[key]=parts[0];const k0=parts[1]==null?1:+parts[1];o[ix]=parts[0]+'|'+(k0*v).toFixed(3)}
 else if(cur==null&&v>.01&&BLC[key]){o[ix]=BLC[key]+'|'+v.toFixed(3)}
 if(v<=.01&&!lit){delete BL[key];delete BLC[key]}else BL[key]=v}}
-function glowSym(i,q,X,Y,c,k=1){const cs=Array.isArray(c)?c:[c],n=cs.length,o=OC.getContext('2d');o.clearRect(0,0,CW,CH);dsym(i,0,0,o);o.globalCompositeOperation='source-atop';o.globalAlpha=.65;cs.forEach((cc,j)=>{o.fillStyle=cc;o.fillRect(j*CW/n,0,CW/n,CH)});o.globalAlpha=1;o.globalCompositeOperation='source-over';q.save();q.globalCompositeOperation='lighter';q.shadowColor=cs[0];q.shadowBlur=6;q.globalAlpha*=k;q.drawImage(OC,X,Y);q.restore()}
+function glowSym(i,q,X,Y,c,k=1){const cs=Array.isArray(c)?c:[c],n=cs.length,o=OC.getContext('2d');o.clearRect(0,0,CW,CH);dsym(i,0,0,o);o.globalCompositeOperation='source-atop';o.globalAlpha=.3;cs.forEach((cc,j)=>{o.fillStyle=cc;o.fillRect(j*CW/n,0,CW/n,CH)});o.globalAlpha=1;o.globalCompositeOperation='source-over';q.save();q.globalCompositeOperation='source-over';q.shadowColor=cs[0];q.shadowBlur=5;q.globalAlpha*=k;q.drawImage(OC,X,Y);q.restore()}
 const RW=()=>S.ex=='full'?5:3,OF=()=>S.ex=='full'?0:.5,HR=()=>RW()+2*OF(),CR=()=>(RW()-1)/2,RN=()=>RW()==5?['枠上','上段','中段','下段','枠下']:['上段','中段','下段'];
 const GP=()=>Math.round(CW*(S.gap||0)/200),XS=()=>CW+GP(),TW=()=>S.reels*CW+(S.reels-1)*GP();
 const skip1=()=>{const st=S.strips[0].slice().reverse(),K=st.length;return K>2&&st.some((a,i)=>(S.syms[a].rcp||S.syms[a].rp)&&(S.syms[st[(i+2)%K]].rcp||S.syms[st[(i+2)%K]].rp))};
@@ -268,7 +268,7 @@ const o=OF()*CH;if(o){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(r*XS(),0,CW,o);x.f
 G.R.forEach((R,r)=>{x.save();x.beginPath();x.rect(r*XS(),0,CW,HT);x.clip();
 const bl=(S.blur||0)/100,mv=R.st=='spin'||R.st=='stop';
 if(bl>0&&mv){const N=6;for(let s=0;s<N;s++){x.globalAlpha=1/(s+1);dr(r,R.p+((s/(N-1))-.5)*bl*1.2)}x.globalAlpha=1}else dr(r,R.p);
-if(G.oo&&G.oo.reels.includes(r)&&ooDark()>0){x.fillStyle='rgba(0,0,0,'+(.85*ooDark()).toFixed(3)+')';x.fillRect(r*XS(),0,CW,HT)}x.restore();x.fillStyle=S.rimc;{const RM=Math.round(CW*.06);x.fillRect(r*XS(),0,RM,HT);x.fillRect(r*XS()+CW-RM,0,RM,HT)}x.strokeStyle='#999';x.strokeRect(r*XS(),0,CW,HT)});
+if(G.oo&&G.oo.reels.includes(r)&&ooDark()>0){x.fillStyle='rgba(0,0,0,'+(.5*ooDark()).toFixed(3)+')';x.fillRect(r*XS(),0,CW,HT)}x.restore();x.fillStyle=S.rimc;{const RM=Math.round(CW*.06);x.fillRect(r*XS(),0,RM,HT);x.fillRect(r*XS()+CW-RM,0,RM,HT)}x.strokeStyle='#999';x.strokeRect(r*XS(),0,CW,HT)});
 drawDim(x);drawLines(x);drawFlash(x)}
 const FLD={win:{on:0,c:'#ffe680',n:2,ms:80},big:{on:1,c:'#ff2a1a',n:4,ms:100},reg:{on:1,c:'#2a8cff',n:3,ms:100},rare:{on:1,c:'#ffffff',n:2,ms:80},start:{on:1,c:'#ffd400',n:6,ms:70}};
 const bkf=(a,b,m,c)=>m=='glow'?[{ms:a,m:'glow',c,d:100},{ms:b,m:'norm',c,d:100}]:[{ms:a,m:'norm',c,d:60},{ms:b,m:m,c,d:60}];
