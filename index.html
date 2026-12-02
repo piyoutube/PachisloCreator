@@ -627,7 +627,7 @@ let TLX=null;
 function tlWin(w){if(!w.cl||!w.cl.length)return;const c=w.cl[0],K=S.koma,R=G.R[c.r];if(!R)return;const p=Math.round((((R.pb??R.p)%K)+K)%K),idx=(((p+CR()-c.w)%K)+K)%K,sy=S.strips[c.r]?S.strips[c.r][K-1-idx]:-1;const tp=S.syms[sy]&&S.syms[sy].tp;const pt=tp!==''&&tp!=null?S.tlp.find(q=>q.id==tp):null;if(pt&&pt.f.length)TLX={fr:pt.f,t0:performance.now(),n:pt.n||2}}
 function tlAct(nw){if(TLX){const tot=TLX.fr.reduce((a,x)=>a+x.ms,0);if(tot>0&&nw-TLX.t0<tot*TLX.n)return frameAt(TLX.fr,(nw-TLX.t0)%tot);TLX=null}
 if(G.bn){const id=G.bn.t=='big'?S.tlBig:S.tlReg,pt=id!==''&&id!=null?S.tlp.find(q=>q.id==id):null;if(pt&&pt.f.length){const tot=pt.f.reduce((a,x)=>a+x.ms,0);if(tot>0)return frameAt(pt.f,(nw-(G.bn.t0||0))%tot)}}return null}
-function roleOn(role){if(role=='notice')return !!G.note;if(role=='wait')return performance.now()<G.wt&&G.ph=='bet';if(role=='payout')return performance.now()<G.pd;return null}
+function roleOn(role){if(role=='notice')return !!G.note;if(role=='wait')return !!WS;if(role=='payout')return performance.now()<G.pd;return null}
 function tledTick(nw){if(!T3||!T3.pm)return;const st=tlAct(nw);S.parts.forEach((pt,i)=>{if(!pt.led&&!pt.role)return;const m=T3.pm[i];if(!m||!m.material)return;let u=st&&st.u?st.u[i]:null;const rl=pt.role?roleOn(pt.role):null;if(rl!=null)u={on:rl?1:0,c:pt.c};const on=!!(u&&u.on);
 if(on){m.material.color.set(u.c||pt.c);m.material.emissive.set(u.c||pt.c);m.material.emissiveIntensity=pt.bulb?2.2:2.6}else{m.material.color.set(pt.c).multiplyScalar(.3);m.material.emissive.set(0x000000);m.material.emissiveIntensity=0}
 const sp=T3.lh&&T3.lh[i];if(sp){sp.material.color.set(on?(u.c||pt.c):0x000000);sp.material.opacity=on?.9:0}})}
